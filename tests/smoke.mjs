@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 for (const token of [
-  "FAMILY AI", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: प्यार · सम्मान · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
+  "FAMILY AI", "पाँच अलग व्यक्तित्व", "5 परिवार सदस्य · तारा आपकी वयस्क साथी", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: प्यार · सम्मान · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'line.match(/^(आर्यन|नायरा|रुद्र|तारा|आरव)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'data-chat="couple"', 'data-chat="aarav"', 'तारा के पिता', 'आरव', 'तारा का निजी कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
@@ -13,6 +15,10 @@ for (const token of [
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
+assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature list must use real line breaks");
+assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
+assert.ok(serviceWorker.includes('request.mode === "navigate"'), "Navigation must refresh from network and fall back offline");
+assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v2"'), "Service worker cache must be versioned");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 assert.ok(scripts.length > 0, "Expected inline application script");
 for (const script of scripts) assert.doesNotThrow(() => new Function(script), "Inline browser script must parse successfully");
