@@ -1,0 +1,10 @@
+{
+  "name": "family-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone virtual Family AI prototype",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "check": "node --check tests/smoke.mjs"
+  }
+}
