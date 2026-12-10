@@ -3,7 +3,7 @@
 A standalone virtual-family chat experience for Android-friendly browsers. This repository is independent from Shraddha AI and Tenthouse.
 
 ## Current features
-- Four distinct family personas: Aaryan, Nayra, Rudra and Tara
+- Five distinct character personas: Aaryan, Nayra, Rudra, Tara and Tara’s partner Aarav
 - Separate individual conversation views and a family group chat; users can directly address one member or join the group
 - Daily family scene starters (morning, evening tea, family meeting and weekend planning), plus individual speaker rendering in group replies
 - Separate Aaryan–Nayra private bedroom conversation with alternating spouse dialogue; provider processing and local-history consent are disclosed
@@ -42,7 +42,7 @@ npm run check
 GitHub Actions runs these checks on pushes and pull requests to `main`.
 
 ## Product roadmap (planned in stages)
-The family is intended to be both user-directed and socially interactive: the user can issue requests to any one member or the whole group, while family members can also talk to one another. Group replies should keep each speaker distinct. The current group-chat feature is prompt-driven; fully autonomous, ongoing conversations and scheduled routines are future work.
+The five-character family is intended to be both user-directed and socially interactive: the user can issue requests to any one member or the whole group, while family members can also talk to one another. Group replies should keep each speaker distinct. The current group-chat feature is prompt-driven; fully autonomous, ongoing conversations and scheduled routines are future work.
 
 Planned stages:
 1. **Conversation foundation:** reliable direct commands, group participation, distinct character behavior, scene/activity flows, interruption/stop, and conversation-quality tests.
