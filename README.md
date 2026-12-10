@@ -4,7 +4,9 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 
 ## Current features
 - Four distinct family personas: Aaryan, Nayra, Rudra and Tara
-- Separate individual conversation views and a family group chat
+- Separate individual conversation views and a family group chat; users can directly address one member or join the group
+- Daily family scene starters (morning, evening tea, family meeting and weekend planning), plus individual speaker rendering in group replies
+- Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
@@ -37,8 +39,17 @@ npm run check
 
 GitHub Actions runs these checks on pushes and pull requests to `main`.
 
-## Important remaining work
-This is an evolving prototype, not yet a complete production family agent. Persistent private/group history, account authentication, consent-based memory, robust distributed rate limiting, moderation/evaluation, selectable character voices, animated/3D avatars, and Android APK packaging are not implemented yet. Browser text-to-speech uses device-installed voices and per-character pitch/rate profiles; when multiple Hindi voices are installed, the app rotates them by character. The browser/device may still expose only one Hindi voice. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Do not claim the app remembers conversations across refreshes.
+## Product roadmap (planned in stages)
+The family is intended to be both user-directed and socially interactive: the user can issue requests to any one member or the whole group, while family members can also talk to one another. Group replies should keep each speaker distinct. The current group-chat feature is prompt-driven; fully autonomous, ongoing conversations and scheduled routines are future work.
+
+Planned stages:
+1. **Conversation foundation:** reliable direct commands, group participation, distinct character behavior, scene/activity flows, interruption/stop, and conversation-quality tests.
+2. **Real AI and memory:** production AI provider setup, user accounts, private and shared family memory with clear opt-in, review, export and deletion controls, and stronger abuse/rate protections.
+3. **Voice and presence:** dependable voice input/output, selectable voices, animated/3D avatars, expressions and lip-sync.
+4. **Android app:** installable Android package, secure sign-in, app lifecycle and notification controls.
+5. **Optional mobile/app control:** only after the Android app and a secure permission system exist. This may include user-approved actions in supported apps and phone settings, subject to Android APIs, device manufacturer restrictions and app policies. Each action must have a clear permission scope, visible status, an audit trail, an immediate stop/revoke option, and confirmation for sensitive actions. No hidden monitoring, permission bypass, or silent actions. Calls, messages, payments, purchases, deleting data, installing apps and changing security settings must never happen without explicit user confirmation. Some actions may not be technically available on every phone.
+
+This is an evolving prototype, not a complete production family agent. Browser text-to-speech uses device-installed voices and per-character pitch/rate profiles; when multiple Hindi voices are installed, the app rotates them by character. The browser/device may still expose only one Hindi voice. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Local chat history is opt-in and stored only in the same browser/device; cloud sync and account-based memory are not implemented. Android APK packaging and mobile/app control are not implemented.
 
 ## Safety and privacy
 Never place API keys in `index.html` or other client files. Do not enable cloud memory until retention, deletion and consent controls are implemented. Rudra's flawed behavior is fictional characterization; the assistant must not encourage gambling, substance misuse, harassment or abuse.
