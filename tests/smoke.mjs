@@ -1,14 +1,49 @@
 import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
 for (const token of [
   "FAMILY AI", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"',
-  'class="rooms"', 'manifest.webmanifest', 'serviceWorker.register'
-]) {
-  assert.ok(html.includes(token), `Missing expected UI feature: ${token}`);
+  'class="rooms"', 'manifest.webmanifest', 'serviceWorker.register',
+  'fetch("./api/chat"', 'डेमो जवाब'
+]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
+for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS"]) {
+  assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 assert.ok(scripts.length > 0, "Expected inline application script");
-console.log("Family AI smoke tests passed.");
+
+const port = 41000 + (process.pid % 10000);
+const child = spawn(process.execPath, ["server.mjs"], {
+  cwd: new URL("..", import.meta.url),
+  env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "" },
+  stdio: "ignore"
+});
+const base = "http://127.0.0.1:" + port;
+try {
+  let ready = false;
+  for (let i = 0; i < 40; i++) {
+    try { const r = await fetch(base + "/api/health"); if (r.ok) { ready = true; break; } } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.ok(ready, "API server did not start");
+  const health = await (await fetch(base + "/api/health")).json();
+  assert.equal(health.ok, true);
+  assert.equal(health.aiConfigured, false);
+  const missingKey = await fetch(base + "/api/chat", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
+  });
+  assert.equal(missingKey.status, 503, "Backend must fail safely when no key is configured");
+  const invalid = await fetch(base + "/api/chat", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ character: "unknown", messages: [{ role: "user", content: "hello" }] })
+  });
+  assert.equal(invalid.status, 400, "Unknown character must be rejected");
+  console.log("Family AI UI and API smoke tests passed.");
+} finally {
+  child.kill("SIGTERM");
+}
