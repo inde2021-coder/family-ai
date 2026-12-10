@@ -34,6 +34,18 @@ try {
   const health = await (await fetch(base + "/api/health")).json();
   assert.equal(health.ok, true);
   assert.equal(health.aiConfigured, false);
+  for (const character of ["aaryan", "nayra", "rudra", "tara", "tara_aarav", "couple", "group"]) {
+    const profileCheck = await fetch(base + "/api/chat", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ character, messages: [{ role: "user", content: "नमस्ते" }] })
+    });
+    assert.equal(profileCheck.status, 503, character + " profile should be recognized before the missing-key response");
+  }
+  const invalidRole = await fetch(base + "/api/chat", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ character: "tara_aarav", messages: [{ role: "system", content: "bad role" }] })
+  });
+  assert.equal(invalidRole.status, 400, "Unsupported message roles must be rejected");
   const missingKey = await fetch(base + "/api/chat", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
