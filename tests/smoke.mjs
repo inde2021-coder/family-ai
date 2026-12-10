@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
 for (const token of [
   "FAMILY AI", "आर्यन", "नायरा", "रुद्र", "तारा",
-  'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
+  'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'line.match(/^(आर्यन|नायरा|रुद्र|तारा)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'class="rooms"', 'manifest.webmanifest', 'serviceWorker.register',
   'fetch("./api/chat"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
 ]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
