@@ -6,6 +6,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Four distinct family personas: Aaryan, Nayra, Rudra and Tara
 - Separate individual conversation views and a family group chat; users can directly address one member or join the group
 - Daily family scene starters (morning, evening tea, family meeting and weekend planning), plus individual speaker rendering in group replies
+- Separate Aaryan–Nayra private bedroom conversation with alternating spouse dialogue; provider processing and local-history consent are disclosed
 - Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
 - Node.js server with a same-origin `POST /api/chat` endpoint
