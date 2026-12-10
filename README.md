@@ -8,7 +8,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Daily family scene starters (morning, evening tea, family meeting and weekend planning), plus individual speaker rendering in group replies
 - Separate Aaryan–Nayra private bedroom conversation with alternating spouse dialogue; provider processing and local-history consent are disclosed
 - Tara’s caring and loyal partner Aarav, with a dedicated mutual-love chat and shared room focused on trust, support, respect and healthy boundaries
-- Stop-generation control for an in-flight chat response
+- In-session simulated mood indicators that react to conversation tone, with relationship labels for the two couples (not persistent psychological profiles)\n- Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
