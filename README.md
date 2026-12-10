@@ -38,7 +38,7 @@ npm run check
 GitHub Actions runs these checks on pushes and pull requests to `main`.
 
 ## Important remaining work
-This is an evolving prototype, not yet a complete production family agent. Persistent private/group history, account authentication, consent-based memory, robust distributed rate limiting, moderation/evaluation, selectable character voices, animated/3D avatars, and Android APK packaging are not implemented yet. Browser text-to-speech uses device-installed voices. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Do not claim the app remembers conversations across refreshes.
+This is an evolving prototype, not yet a complete production family agent. Persistent private/group history, account authentication, consent-based memory, robust distributed rate limiting, moderation/evaluation, selectable character voices, animated/3D avatars, and Android APK packaging are not implemented yet. Browser text-to-speech uses device-installed voices and per-character pitch/rate profiles; when multiple Hindi voices are installed, the app rotates them by character. The browser/device may still expose only one Hindi voice. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Do not claim the app remembers conversations across refreshes.
 
 ## Safety and privacy
 Never place API keys in `index.html` or other client files. Do not enable cloud memory until retention, deletion and consent controls are implemented. Rudra's flawed behavior is fictional characterization; the assistant must not encourage gambling, substance misuse, harassment or abuse.
