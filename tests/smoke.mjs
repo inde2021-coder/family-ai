@@ -8,7 +8,7 @@ for (const token of [
   "FAMILY AI", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'line.match(/^(आर्यन|नायरा|रुद्र|तारा)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'class="rooms"', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
-  'fetch("./api/chat"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
+  'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
 ]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
