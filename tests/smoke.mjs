@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
 for (const token of [
-  "FAMILY AI", "आर्यन", "नायरा", "रुद्र", "तारा",
+  "FAMILY AI", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: प्यार · सम्मान · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'line.match(/^(आर्यन|नायरा|रुद्र|तारा|आरव)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'data-chat="couple"', 'data-chat="tara_aarav"', 'तारा का सच्चा प्रेमी', 'आरव', 'chatKey==="tara_aarav"?people.tara_aarav.name:people.group.name', 'तारा-आरव का कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
