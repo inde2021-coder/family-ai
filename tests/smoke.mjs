@@ -15,6 +15,7 @@ for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:
 }
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 assert.ok(scripts.length > 0, "Expected inline application script");
+for (const script of scripts) assert.doesNotThrow(() => new Function(script), "Inline browser script must parse successfully");
 
 const port = 41000 + (process.pid % 10000);
 const child = spawn(process.execPath, ["server.mjs"], {
