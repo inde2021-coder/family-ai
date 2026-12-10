@@ -8,7 +8,7 @@ for (const token of [
   "FAMILY AI", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"',
   'class="rooms"', 'manifest.webmanifest', 'serviceWorker.register',
-  'fetch("./api/chat"', 'डेमो जवाब'
+  'fetch("./api/chat"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
 ]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
