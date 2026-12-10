@@ -1,0 +1,12 @@
+{
+  "name": "FAMILY AI",
+  "short_name": "Family AI",
+  "description": "आपका अपना वर्चुअल परिवार",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#111827",
+  "lang": "hi",
+  "icons": []
+}
