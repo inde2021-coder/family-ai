@@ -3,12 +3,12 @@
 A standalone virtual-family chat experience for Android-friendly browsers. This repository is independent from Shraddha AI and Tenthouse.
 
 ## Current features
-- Five distinct character personas: Aaryan, Nayra, Rudra, Tara and Tara’s partner Aarav
+- Five family personas: Aaryan, Nayra, Rudra, adult Tara (21) and her father Aarav; the user is Tara’s adult romantic partner
 - Separate individual conversation views and a family group chat; users can directly address one member or join the group
 - Daily family scene starters (morning, evening tea, family meeting and weekend planning), plus individual speaker rendering in group replies
 - Separate Aaryan–Nayra private bedroom conversation with alternating spouse dialogue; provider processing and local-history consent are disclosed
-- Tara’s caring and loyal partner Aarav, with a dedicated mutual-love chat and shared room focused on trust, support, respect and healthy boundaries
-- In-session simulated mood indicators that react to conversation tone, with relationship labels for the two couples (not persistent psychological profiles)\n- Stop-generation control for an in-flight chat response
+- Aarav’s separate father-daughter relationship with Tara; Tara’s private one-to-one chat with the user is a respectful adult romance focused on trust, consent and healthy boundaries
+- In-session simulated mood indicators that react to conversation tone, with relationship labels for the user–Tara adult couple and Aaryan–Nayra couple (not persistent psychological profiles)\n- Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
