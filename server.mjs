@@ -107,12 +107,14 @@ const PUBLIC_FILES = new Map([
   ["/", "index.html"],
   ["/index.html", "index.html"],
   ["/manifest.webmanifest", "manifest.webmanifest"],
-  ["/sw.js", "sw.js"]
+  ["/sw.js", "sw.js"],
+  ["/icon.svg", "icon.svg"]
 ]);
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".webmanifest": "application/manifest+json"
+  ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml"
 };
 const server = createServer(async (req, res) => {
   let url;

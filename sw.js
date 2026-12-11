@@ -1,5 +1,5 @@
 const CACHE = "family-ai-shell-v2";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const SHELL_URLS = new Set(SHELL.map(path => new URL(path, self.location.href).href));
 
 self.addEventListener("install", event => {

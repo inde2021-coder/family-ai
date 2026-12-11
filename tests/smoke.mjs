@@ -7,8 +7,9 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+const manifest = readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8");
 for (const token of [
-  "FAMILY AI", "पाँच अलग व्यक्तित्व", "5 परिवार सदस्य · तारा आपकी वयस्क साथी", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: पिता · बेटी · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
+  "FAMILY AI", "पाँच अलग व्यक्तित्व", "icon.svg", "5 परिवार सदस्य · तारा आपकी वयस्क साथी", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: पिता · बेटी · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'function splitSpeakerLines(text)', "hello:\"आर्यन: सब आ गए?\\nनायरा:", "hello:\"नायरा: आज आखिर हमें साथ बैठने का समय मिला।\\nआर्यन:", 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'data-chat="couple"', 'data-chat="aarav"', 'तारा के पिता', 'आरव', 'तारा का निजी कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'AI कुंजी सेट · कनेक्शन जाँचना बाकी', 'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
@@ -30,6 +31,8 @@ assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature lis
 assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
 assert.ok(serviceWorker.includes('request.mode === "navigate"'), "Navigation must refresh from network and fall back offline");
 assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v2"'), "Service worker cache must be versioned");
+assert.ok(manifest.includes('"src": "./icon.svg"'), "PWA manifest must provide an install icon");
+assert.ok(serverSource.includes('["/icon.svg", "icon.svg"]'), "PWA icon must be served from the public allowlist");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 assert.ok(scripts.length > 0, "Expected inline application script");
 for (const script of scripts) assert.doesNotThrow(() => new Function(script), "Inline browser script must parse successfully");
