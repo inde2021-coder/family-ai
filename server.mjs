@@ -46,11 +46,14 @@ function rateLimited(ip) {
   return entry.count > MAX_REQUESTS;
 }
 async function readBody(req) {
-  let body = "";
+  const chunks = [];
+  let size = 0;
   for await (const chunk of req) {
-    body += chunk;
-    if (Buffer.byteLength(body) > MAX_BODY) throw Object.assign(new Error("Request too large"), { status: 413 });
+    size += chunk.length;
+    if (size > MAX_BODY) throw Object.assign(new Error("Request too large"), { status: 413 });
+    chunks.push(chunk);
   }
+  const body = Buffer.concat(chunks).toString("utf8");
   try { return JSON.parse(body); } catch { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
 }
 async function handleChat(req, res) {
@@ -117,7 +120,9 @@ const PUBLIC_FILES = new Map([
   ["/index.html", "index.html"],
   ["/manifest.webmanifest", "manifest.webmanifest"],
   ["/sw.js", "sw.js"],
-  ["/icon.svg", "icon.svg"]
+  ["/icon.svg", "icon.svg"],
+  ["/app.js", "app.js"],
+  ["/history-backup.js", "history-backup.js"]
 ]);
 const CONTENT_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -166,7 +171,7 @@ const server = createServer(async (req, res) => {
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "strict-origin-when-cross-origin",
-      "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     });
     res.end(req.method === "HEAD" ? undefined : content);
   } catch {
