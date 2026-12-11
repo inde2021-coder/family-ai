@@ -76,6 +76,11 @@ async function handleChat(req, res) {
   if (!apiKey) return json(res, 503, { error: "AI backend अभी configure नहीं है। सर्वर पर AI_GATEWAY_API_KEY या OPENAI_API_KEY सेट करें।" });
   const endpoint = process.env.AI_BASE_URL || (gatewayKey ? "https://ai-gateway.vercel.sh/v1/chat/completions" : "https://api.openai.com/v1/chat/completions");
   const model = process.env.AI_MODEL || (gatewayKey ? "openai/gpt-4o-mini" : "gpt-4o-mini");
+  const abortController = new AbortController();
+  const timeout = setTimeout(() => abortController.abort(), 30_000);
+  timeout.unref?.();
+  const onResponseClose = () => { if (!res.writableEnded) abortController.abort(); };
+  res.once("close", onResponseClose);
   try {
     const upstream = await fetch(endpoint, {
       method: "POST",
@@ -86,7 +91,7 @@ async function handleChat(req, res) {
         max_tokens: 700,
         messages: [{ role: "system", content: character.prompt + " हमेशा उपयोगकर्ता की भाषा में उत्तर दो, सामान्यतः सरल हिंदी में। निजी जानकारी अनावश्यक रूप से मत मांगो और इसे याद रखने का दावा मत करो। महत्वपूर्ण क्षमता-सीमा: अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है। ऐसे आदेश पर कभी यह दावा मत करो कि ऐप खोला, कॉल/मैसेज किया, सेटिंग बदली या कोई वास्तविक कार्रवाई पूरी की। साफ बताओ कि यह सुविधा अभी उपलब्ध नहीं है; चाहें तो केवल सुरक्षित सामान्य निर्देश दे सकते हो। भविष्य में ऐसी सुविधा जुड़े तो भी संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि और वैध सिस्टम अनुमति जरूरी होगी।" }, ...messages]
       }),
-      signal: AbortSignal.timeout(30_000)
+      signal: abortController.signal
     });
     if (!upstream.ok) {
       const detail = (await upstream.text()).slice(0, 500);
@@ -98,8 +103,12 @@ async function handleChat(req, res) {
     if (typeof reply !== "string" || !reply.trim()) return json(res, 502, { error: "AI सेवा ने खाली जवाब दिया।" });
     return json(res, 200, { reply: reply.trim(), character: character.name, model });
   } catch (error) {
+    if (res.destroyed && !res.writableEnded) return;
     console.error("AI request failed", error.message);
     return json(res, 502, { error: "AI सेवा से कनेक्शन नहीं हो पाया।" });
+  } finally {
+    clearTimeout(timeout);
+    res.off("close", onResponseClose);
   }
 }
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
