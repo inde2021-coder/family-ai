@@ -15,6 +15,8 @@ for (const token of [
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
+assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
+assert.ok(html.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
 assert.ok(!serverSource.includes("tara_aarav:"), "Removed incorrect Tara-Aarav romantic profile must not return");
 assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature list must use real line breaks");
 assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
