@@ -79,12 +79,16 @@ try {
   assert.equal(nullPayload.status, 400, "Null JSON payloads must be rejected safely");
   const arrayPayload = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "[]" });
   assert.equal(arrayPayload.status, 400, "Array JSON payloads must be rejected safely");
+  const malformedJson = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+  assert.equal(malformedJson.status, 400, "Malformed JSON must be rejected");
+  const oversizedBody = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "x".repeat(24001) });
+  assert.equal(oversizedBody.status, 413, "Oversized request bodies must be rejected");
   const invalid = await fetch(base + "/api/chat", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ character: "unknown", messages: [{ role: "user", content: "hello" }] })
   });
   assert.equal(invalid.status, 400, "Unknown character must be rejected");
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     const withinLimit = await fetch(base + "/api/chat", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
