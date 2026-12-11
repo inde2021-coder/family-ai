@@ -122,10 +122,20 @@ try {
 const mockPort = port + 1;
 const aiPort = port + 2;
 let capturedProviderRequest = null;
+let providerAbortObserved = false;
+let resolveSlowRequestStarted;
+let resolveProviderAbort;
+const slowRequestStarted = new Promise(resolve => { resolveSlowRequestStarted = resolve; });
+const providerAbort = new Promise(resolve => { resolveProviderAbort = resolve; });
 const mockProvider = createServer(async (req, res) => {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   capturedProviderRequest = { authorization: req.headers.authorization, body: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
+  if (req.url === "/slow") {
+    resolveSlowRequestStarted();
+    res.once("close", () => { providerAbortObserved = true; resolveProviderAbort(); });
+    return;
+  }
   res.writeHead(200, { "content-type": "application/json" });
   res.end(JSON.stringify({ choices: [{ message: { content: "आर्यन: नमस्ते।\nनायरा: आपका स्वागत है।" } }] }));
 });
@@ -174,6 +184,34 @@ try {
     assert.equal(gatewayResponse.status, 200, "Gateway provider should return an AI response");
     assert.equal(capturedProviderRequest.authorization, "Bearer test-gateway-key");
     assert.equal(capturedProviderRequest.body.model, "openai/gpt-4o-mini");
+
+    const abortPort = aiPort + 2;
+    const abortChild = spawn(process.execPath, ["server.mjs"], {
+      cwd: new URL("..", import.meta.url),
+      env: { ...process.env, PORT: String(abortPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/slow", TRUST_PROXY: "" },
+      stdio: "ignore"
+    });
+    try {
+      let abortReady = false;
+      for (let i = 0; i < 40; i++) {
+        try { const r = await fetch("http://127.0.0.1:" + abortPort + "/api/health"); if (r.ok) { abortReady = true; break; } } catch {}
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      assert.ok(abortReady, "Abort-test API server did not start");
+      const clientAbort = new AbortController();
+      const pendingRequest = fetch("http://127.0.0.1:" + abortPort + "/api/chat", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "लंबा जवाब दो" }] }),
+        signal: clientAbort.signal
+      }).catch(error => error);
+      await Promise.race([slowRequestStarted, new Promise((_, reject) => setTimeout(() => reject(new Error("Mock provider did not receive abort-test request")), 3000))]);
+      clientAbort.abort();
+      await pendingRequest;
+      await Promise.race([providerAbort, new Promise((_, reject) => setTimeout(() => reject(new Error("Upstream provider request was not aborted")), 3000))]);
+      assert.equal(providerAbortObserved, true, "Client cancellation must abort the upstream AI request");
+    } finally {
+      abortChild.kill("SIGTERM");
+    }
   } finally {
     gatewayChild.kill("SIGTERM");
   }
