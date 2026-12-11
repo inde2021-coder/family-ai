@@ -17,7 +17,7 @@ const $=s=>document.querySelector(s);
 const HISTORY_KEY="family-ai-local-history-v1";const CONSENT_KEY="family-ai-local-history-consent-v1";const MAX_HISTORY_MESSAGES=100;const MAX_HISTORY_TEXT=6000;let historyConsent=false;
 const allowedSpeakers=new Set(["आप",...Object.values(people).map(person=>person.name)]);
 function setPrivacyStatus(message){const enabled=historyConsent;$("#historyToggle").textContent=enabled?"इतिहास सेव: चालू":"इतिहास सेव: बंद";$("#historyToggle").setAttribute("aria-pressed",String(enabled));$("#privacyStatus").textContent=message||(enabled?"🔐 अनुमति चालू: चैट इस डिवाइस पर सेव है।":"🔒 चैट केवल इस पेज पर अस्थायी है; सेविंग बंद है।")}
-function persistHistories(){if(!historyConsent)return;try{const bounded={};for(const key of Object.keys(people))bounded[key]=histories[key].slice(-MAX_HISTORY_MESSAGES).map(m=>({who:m.who,text:m.text.slice(0,MAX_HISTORY_TEXT)}));localStorage.setItem(HISTORY_KEY,JSON.stringify(bounded))}catch(error){setPrivacyStatus("इस browser में चैट सेव नहीं हो सकी; स्टोरेज की जगह जाँचें।")}}
+function persistHistories(){if(!historyConsent)return true;try{const bounded={};for(const key of Object.keys(people))bounded[key]=histories[key].slice(-MAX_HISTORY_MESSAGES).map(m=>({who:m.who,text:m.text.slice(0,MAX_HISTORY_TEXT)}));localStorage.setItem(HISTORY_KEY,JSON.stringify(bounded));return true}catch(error){setPrivacyStatus("इस browser में चैट सेव नहीं हो सकी; स्टोरेज की जगह जाँचें।");return false}}
 function appendHistory(key,message){if(!histories[key])return;histories[key].push({who:message.who,text:String(message.text).slice(0,MAX_HISTORY_TEXT)});if(histories[key].length>MAX_HISTORY_MESSAGES)histories[key]=histories[key].slice(-MAX_HISTORY_MESSAGES)}
 function loadLocalHistories(){try{const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||"null");if(!saved||typeof saved!=="object"||Array.isArray(saved))return;for(const key of Object.keys(people)){if(Array.isArray(saved[key]))histories[key]=saved[key].filter(m=>m&&allowedSpeakers.has(m.who)&&typeof m.text==="string"&&m.text.length<=MAX_HISTORY_TEXT).slice(-MAX_HISTORY_MESSAGES)}}catch{try{localStorage.removeItem(HISTORY_KEY)}catch{}}}
 function render(){const p=people[current];$("#chatEmoji").textContent=p.emoji;$("#chatTitle").textContent=p.name;$("#chatSubtitle").textContent=p.role;const relation=relationshipLabel(current);$("#chatMood").textContent=(relation?relation+" · ":"मूड: ")+moodState[current];$("#messages").innerHTML="";histories[current].forEach(m=>renderMessage(m,current));document.querySelectorAll("[data-chat]").forEach(b=>b.classList.toggle("active",b.dataset.chat===current));$("#messageInput").placeholder=current==="group"?"पूरे परिवार को संदेश लिखें…":p.name+" से बात करें…"}
@@ -45,11 +45,11 @@ $("#exportHistory").addEventListener("click",downloadHistoryBackup);
 $("#importHistory").addEventListener("click",()=>$("#historyBackupFile").click());
 $("#historyBackupFile").addEventListener("change",async event=>{
  const file=event.target.files?.[0];event.target.value="";if(!file)return;
- if(file.size>1_000_000){setPrivacyStatus("Backup 1 MB से बड़ा है; आयात नहीं किया गया।");return;}
+ if(file.size>16_000_000){setPrivacyStatus("Backup 16 MB से बड़ा है; आयात नहीं किया गया।");return;}
  try{const restored=validateHistoryBackup(await file.text(),Object.keys(people),allowedSpeakers);
   if(!confirm("यह backup सभी वर्तमान परिवार चैट इतिहास को बदल देगा। क्या आप जारी रखना चाहते हैं?"))return;
   for(const key of Object.keys(people))histories[key]=restored[key].slice(-MAX_HISTORY_MESSAGES);
-  persistHistories();render();setPrivacyStatus(historyConsent?"Backup आयात हुआ और इस डिवाइस पर सेव किया गया।":"Backup इस सत्र में आयात हुआ। स्थायी local save के लिए इतिहास सेविंग चालू करें।");
+  const saved=persistHistories();render();setPrivacyStatus(!historyConsent?"Backup इस सत्र में आयात हुआ। स्थायी local save के लिए इतिहास सेविंग चालू करें।":saved?"Backup आयात हुआ और इस डिवाइस पर सेव किया गया।":"Backup इस सत्र में आयात हुआ, लेकिन browser storage में सेव नहीं हो सका।");
  }catch(error){setPrivacyStatus(error.message||"Backup आयात नहीं हो सका।");}
 });
 document.querySelectorAll("[data-scroll]").forEach(button=>button.addEventListener("click",()=>document.querySelector(button.dataset.scroll)?.scrollIntoView({behavior:"smooth"})));

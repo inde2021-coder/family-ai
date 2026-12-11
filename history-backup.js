@@ -1,9 +1,9 @@
 export const HISTORY_BACKUP_VERSION = 1;
 const MAX_HISTORY_MESSAGES = 100;
 const MAX_HISTORY_TEXT = 6000;
-const MAX_BACKUP_CHARS = 1_000_000;
+const MAX_BACKUP_CHARS = 5_000_000;
 export function validateHistoryBackup(rawText, chatKeys, allowedSpeakers) {
- if(typeof rawText!=="string"||rawText.length>MAX_BACKUP_CHARS)throw new Error("Backup फ़ाइल 1 MB से बड़ी है या पढ़ी नहीं जा सकी।");
+ if(typeof rawText!=="string"||rawText.length>MAX_BACKUP_CHARS)throw new Error("Backup फ़ाइल 5 MB से बड़ी है या पढ़ी नहीं जा सकी।");
  let payload;try{payload=JSON.parse(rawText)}catch{throw new Error("Backup JSON सही नहीं है।")}
  if(!payload||typeof payload!=="object"||Array.isArray(payload)||payload.schemaVersion!==HISTORY_BACKUP_VERSION)throw new Error("यह FAMILY AI का समर्थित backup नहीं है।");
  if(!payload.chats||typeof payload.chats!=="object"||Array.isArray(payload.chats))throw new Error("Backup में chat history नहीं मिली।");
