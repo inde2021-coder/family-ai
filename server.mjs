@@ -54,7 +54,9 @@ async function readBody(req) {
   try { return JSON.parse(body); } catch { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
 }
 async function handleChat(req, res) {
-  const ip = req.socket.remoteAddress || "unknown";
+  const forwarded = process.env.TRUST_PROXY === "true" || process.env.TRUST_PROXY === "1" ? req.headers["x-forwarded-for"] : "";
+  const forwardedIp = typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "";
+  const ip = forwardedIp && forwardedIp.length <= 64 ? forwardedIp : (req.socket.remoteAddress || "unknown");
   if (rateLimited(ip)) return json(res, 429, { error: "बहुत तेजी से संदेश भेजे गए। एक मिनट बाद फिर कोशिश करें।" });
   let input;
   try { input = await readBody(req); } catch (error) { return json(res, error.status || 400, { error: error.message }); }

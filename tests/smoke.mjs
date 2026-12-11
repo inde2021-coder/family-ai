@@ -36,7 +36,7 @@ for (const script of scripts) assert.doesNotThrow(() => new Function(script), "I
 const port = 41000 + (process.pid % 10000);
 const child = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
-  env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "" },
+  env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "", TRUST_PROXY: "true" },
   stdio: "ignore"
 });
 const base = "http://127.0.0.1:" + port;
@@ -100,6 +100,8 @@ try {
     body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
   });
   assert.equal(overLimit.status, 429, "Per-IP rate limiter must reject the request after 20 requests in its window");
+  const separateClient = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" }, body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] }) });
+  assert.equal(separateClient.status, 503, "Trusted proxy client IPs must receive separate rate-limit buckets");
   console.log("Family AI UI and API smoke tests passed.");
 } finally {
   child.kill("SIGTERM");

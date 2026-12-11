@@ -13,7 +13,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
-- Request size limits, message validation, basic per-IP rate limiting and safe error handling
+- Request size limits, message validation, basic per-IP rate limiting and safe error handling (set `TRUST_PROXY=true` only when deployed behind a trusted reverse proxy that supplies `X-Forwarded-For`)
 - Local demo replies remain available when the server or AI provider is not configured
 
 ## Run locally
