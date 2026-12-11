@@ -142,6 +142,30 @@ try {
   assert.equal(capturedProviderRequest.body.model, "gpt-4o-mini");
   assert.match(capturedProviderRequest.body.messages[0].content, /आरव तारा के पिता हैं/);
   assert.deepEqual(capturedProviderRequest.body.messages[1], { role: "user", content: "सब लोग नमस्ते कहो" });
+
+  const gatewayPort = aiPort + 1;
+  const gatewayChild = spawn(process.execPath, ["server.mjs"], {
+    cwd: new URL("..", import.meta.url),
+    env: { ...process.env, PORT: String(gatewayPort), AI_GATEWAY_API_KEY: "test-gateway-key", OPENAI_API_KEY: "ignored-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "" },
+    stdio: "ignore"
+  });
+  try {
+    let gatewayReady = false;
+    for (let i = 0; i < 40; i++) {
+      try { const r = await fetch("http://127.0.0.1:" + gatewayPort + "/api/health"); if (r.ok) { gatewayReady = true; break; } } catch {}
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert.ok(gatewayReady, "Gateway-configured API server did not start");
+    const gatewayResponse = await fetch("http://127.0.0.1:" + gatewayPort + "/api/chat", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
+    });
+    assert.equal(gatewayResponse.status, 200, "Gateway provider should return an AI response");
+    assert.equal(capturedProviderRequest.authorization, "Bearer test-gateway-key");
+    assert.equal(capturedProviderRequest.body.model, "openai/gpt-4o-mini");
+  } finally {
+    gatewayChild.kill("SIGTERM");
+  }
 } finally {
   aiChild.kill("SIGTERM");
   await new Promise(resolve => mockProvider.close(resolve));
