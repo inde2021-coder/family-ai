@@ -12,7 +12,7 @@ for (const token of [
   'data-chat="couple"', 'data-chat="aarav"', 'तारा के पिता', 'आरव', 'तारा का निजी कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
 ]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
-for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
+for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "MAX_TRACKED_IPS", "rateLimitChecks", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
 assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
@@ -75,6 +75,18 @@ try {
     body: JSON.stringify({ character: "unknown", messages: [{ role: "user", content: "hello" }] })
   });
   assert.equal(invalid.status, 400, "Unknown character must be rejected");
+  for (let i = 0; i < 10; i++) {
+    const withinLimit = await fetch(base + "/api/chat", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
+    });
+    assert.equal(withinLimit.status, 503, "Requests within the per-IP limit should reach safe provider configuration validation");
+  }
+  const overLimit = await fetch(base + "/api/chat", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
+  });
+  assert.equal(overLimit.status, 429, "Per-IP rate limiter must reject the request after 20 requests in its window");
   console.log("Family AI UI and API smoke tests passed.");
 } finally {
   child.kill("SIGTERM");

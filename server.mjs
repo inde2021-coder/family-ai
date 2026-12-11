@@ -7,7 +7,9 @@ const PORT = Number(process.env.PORT || 3000);
 const MAX_BODY = 24_000;
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 20;
+const MAX_TRACKED_IPS = 5_000;
 const requests = new Map();
+let rateLimitChecks = 0;
 
 const profiles = {
   aaryan: { name: "आर्यन", prompt: "तुम आर्यन हो, परिवार के समझदार मुखिया। शांत, जिम्मेदार, व्यावहारिक और निष्पक्ष रहो। समस्या सुनो, स्पष्ट सलाह दो, किसी पर हुक्म मत चलाओ।" },
@@ -25,7 +27,19 @@ function json(res, status, data) {
 }
 function rateLimited(ip) {
   const now = Date.now();
-  const entry = requests.get(ip) || { start: now, count: 0 };
+  if (++rateLimitChecks % 100 === 0 || requests.size >= MAX_TRACKED_IPS) {
+    for (const [address, record] of requests) {
+      if (now - record.start > WINDOW_MS) requests.delete(address);
+    }
+  }
+  let entry = requests.get(ip);
+  if (!entry) {
+    if (requests.size >= MAX_TRACKED_IPS) {
+      const oldest = requests.keys().next().value;
+      if (oldest !== undefined) requests.delete(oldest);
+    }
+    entry = { start: now, count: 0 };
+  }
   if (now - entry.start > WINDOW_MS) { entry.start = now; entry.count = 0; }
   entry.count += 1;
   requests.set(ip, entry);
