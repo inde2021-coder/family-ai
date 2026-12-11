@@ -28,7 +28,7 @@ assert.deepEqual(splitSpeakerLines("आर्यन: नमस्ते\nना�
 assert.equal(splitSpeakerLines("परिवार आज साथ बैठा है।"), null, "Unlabelled group text must render once, not duplicate");
 assert.ok(app.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
 assert.ok(app.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
-assert.ok(html.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
+assert.ok(app.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
 assert.ok(!serverSource.includes("tara_aarav:"), "Removed incorrect Tara-Aarav romantic profile must not return");
 assert.match(serverSource, /group:\s*\{[\s\S]*?आरव तारा के पिता हैं[\s\S]*?तारा और उपयोगकर्ता वयस्क प्रेमी\/साथी हैं[\s\S]*?वही सदस्य पहले और मुख्य जवाब दे[\s\S]*?2-4 सदस्य अपनी अलग राय दें/, "Group prompt must preserve family roles and directed/group response behavior");
 assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature list must use real line breaks");
