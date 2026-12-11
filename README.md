@@ -11,6 +11,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - In-session simulated mood indicators that react to conversation tone, with relationship labels for the user–Tara adult couple and Aaryan–Nayra couple (not persistent psychological profiles)
 - Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
+- Installable PWA manifest with a FAMILY AI app icon and offline shell caching (the live AI API remains online-only)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
 - Request size limits, message validation, basic per-IP rate limiting and safe error handling (set `TRUST_PROXY=true` only when deployed behind a trusted reverse proxy that supplies `X-Forwarded-For`)
