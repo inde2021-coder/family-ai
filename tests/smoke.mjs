@@ -15,6 +15,11 @@ for (const token of [
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "MAX_TRACKED_IPS", "rateLimitChecks", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
+const parserSource = html.match(/function splitSpeakerLines\\(text\\)\\{[\\s\\S]*?\\nfunction renderMessage/);
+assert.ok(parserSource, "Group speaker parser must be present");
+const splitSpeakerLines = new Function(parserSource[0].replace(/\\nfunction renderMessage$/, "") + "; return splitSpeakerLines;")();
+assert.deepEqual(splitSpeakerLines("आर्यन: नमस्ते\\nनायरा: कैसी हो?"), [{ speaker: "आर्यन", text: "नमस्ते" }, { speaker: "नायरा", text: "कैसी हो?" }]);
+assert.equal(splitSpeakerLines("परिवार आज साथ बैठा है।"), null, "Unlabelled group text must render once, not duplicate");
 assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
 assert.ok(html.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
 assert.ok(html.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
