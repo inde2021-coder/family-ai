@@ -16,6 +16,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Server-side AI Gateway / OpenAI-compatible provider adapter
 - Request size limits, message validation, basic per-IP rate limiting and safe error handling (set `TRUST_PROXY=true` only when deployed behind a trusted reverse proxy that supplies `X-Forwarded-For`)
 - Local demo replies remain available when the server or AI provider is not configured
+- User-controlled JSON chat backup download/import with schema, speaker and size validation; importing never silently enables local storage
 
 ## Run locally
 Requires Node.js 20 or newer.
@@ -42,7 +43,7 @@ npm test
 npm run check
 ```
 
-GitHub Actions runs these checks on pushes and pull requests to `main`. The smoke suite also checks malformed/oversized requests, trusted-proxy rate-limit isolation, group speaker formatting, and a mock OpenAI-compatible provider round trip without calling an external AI service.
+GitHub Actions runs these checks on pushes and pull requests to `main`. The smoke suite also checks malformed/oversized and fragmented UTF-8 requests, trusted-proxy rate-limit isolation, group speaker formatting, safe backup validation, strict external-script CSP, and mock OpenAI-compatible provider round trips without calling an external AI service.
 
 ## Product roadmap (planned in stages)
 The five-character family is intended to be both user-directed and socially interactive: the user can issue requests to any one member or the whole group, while family members can also talk to one another. Group replies should keep each speaker distinct. The current group-chat feature is prompt-driven; fully autonomous, ongoing conversations and scheduled routines are future work.
@@ -54,7 +55,7 @@ Planned stages:
 4. **Android app:** installable Android package, secure sign-in, app lifecycle and notification controls.
 5. **Optional mobile/app control:** only after the Android app and a secure permission system exist. This may include user-approved actions in supported apps and phone settings, subject to Android APIs, device manufacturer restrictions and app policies. Each action must have a clear permission scope, visible status, an audit trail, an immediate stop/revoke option, and confirmation for sensitive actions. No hidden monitoring, permission bypass, or silent actions. Calls, messages, payments, purchases, deleting data, installing apps and changing security settings must never happen without explicit user confirmation. Some actions may not be technically available on every phone.
 
-This is an evolving prototype, not a complete production family agent. Browser text-to-speech uses device-installed voices and per-character pitch/rate profiles; when multiple Hindi voices are installed, the app rotates them by character. The browser/device may still expose only one Hindi voice. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Local chat history is opt-in and stored only in the same browser/device; cloud sync and account-based memory are not implemented. Android APK packaging and mobile/app control are not implemented.
+This is an evolving prototype, not a complete production family agent. Browser text-to-speech uses device-installed voices and per-character pitch/rate profiles; when multiple Hindi voices are installed, the app rotates them by character. The browser/device may still expose only one Hindi voice. Speech-to-text depends on browser support and microphone permission; recognized text is placed in the composer for review before sending. Local chat history is opt-in and stored only in the same browser/device; users can export or import a validated JSON backup. Cloud sync and account-based memory are not implemented. Android APK packaging and mobile/app control are not implemented.
 
 ## Safety and privacy
 Never place API keys in `index.html` or other client files. Do not enable cloud memory until retention, deletion and consent controls are implemented. Rudra's flawed behavior is fictional characterization; the assistant must not encourage gambling, substance misuse, harassment or abuse.
