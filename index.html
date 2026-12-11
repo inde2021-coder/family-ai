@@ -55,7 +55,7 @@ group:{name:"पूरी फैमिली",emoji:"👨‍👩‍👧‍👦",
 let current="aaryan";
 const moodState={aaryan:"🙂 शांत",nayra:"💗 स्नेही",rudra:"⚡ शरारती",tara:"💗 स्नेही",aarav:"👨‍👧 स्नेही पिता",group:"👨‍👩‍👧‍👦 साथ में",couple:"💞 स्नेहपूर्ण"};
 function inferMood(chatKey,message){const s=String(message||"").toLowerCase();if(/धन्यवाद|शुक्रिया|खुश|प्यार|❤️|💕|😊|great|thanks|love|happy/.test(s))return chatKey==="rudra"?"😏 नरम पड़ा":"😊 खुश";if(/परेशान|चिंता|डर|दुखी|उदास|समस्या|घबर|worried|sad|stress/.test(s))return "🤝 चिंतित";if(/गुस्सा|नाराज़|लड़ाई|झगड़ा|नफरत|angry|mad/.test(s))return "😤 नाराज़";if(/मज़ाक|मजाक|हंसी|हँसी|चुटकुला|funny|joke/.test(s))return "😄 मज़ाकिया";if(chatKey==="couple")return "💞 स्नेहपूर्ण";if(chatKey==="tara")return "💗 प्यार · सम्मान · भरोसा";if(chatKey==="rudra")return "⚡ शरारती";return "🙂 शांत"}
-function relationshipLabel(chatKey){if(chatKey==="couple")return "रिश्ता: भरोसा · अपनापन · साथ";if(chatKey==="aarav")return "रिश्ता: प्यार · सम्मान · भरोसा";return ""}
+function relationshipLabel(chatKey){if(chatKey==="couple")return "रिश्ता: भरोसा · अपनापन · साथ";if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा";return ""}
 const histories={};Object.keys(people).forEach(k=>histories[k]=[{who:people[k].name,text:people[k].hello}]);
 const $=s=>document.querySelector(s);
 const HISTORY_KEY="family-ai-local-history-v1";const CONSENT_KEY="family-ai-local-history-consent-v1";const MAX_HISTORY_MESSAGES=100;const MAX_HISTORY_TEXT=6000;let historyConsent=false;

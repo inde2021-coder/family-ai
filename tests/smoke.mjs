@@ -16,8 +16,10 @@ for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
 assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
+assert.ok(html.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
 assert.ok(html.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
 assert.ok(!serverSource.includes("tara_aarav:"), "Removed incorrect Tara-Aarav romantic profile must not return");
+assert.match(serverSource, /group:\s*\{[\s\S]*?आरव तारा के पिता हैं[\s\S]*?तारा और उपयोगकर्ता वयस्क प्रेमी\/साथी हैं[\s\S]*?उसी सदस्य पहले और मुख्य जवाब दे[\s\S]*?2-4 सदस्य अपनी अलग राय दें/, "Group prompt must preserve family roles and directed/group response behavior");
 assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature list must use real line breaks");
 assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
 assert.ok(serviceWorker.includes('request.mode === "navigate"'), "Navigation must refresh from network and fall back offline");
