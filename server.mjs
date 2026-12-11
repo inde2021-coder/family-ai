@@ -71,9 +71,10 @@ async function handleChat(req, res) {
     }
     messages.push({ role: item.role, content: item.content.trim() });
   }
-  const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) return json(res, 503, { error: "AI backend अभी configure नहीं है। सर्वर पर AI_GATEWAY_API_KEY और AI_MODEL सेट करें।" });
-  const endpoint = process.env.AI_BASE_URL || "https://ai-gateway.vercel.sh/v1/chat/completions";
+  const gatewayKey = process.env.AI_GATEWAY_API_KEY;
+  const apiKey = gatewayKey || process.env.OPENAI_API_KEY;
+  if (!apiKey) return json(res, 503, { error: "AI backend अभी configure नहीं है। सर्वर पर AI_GATEWAY_API_KEY या OPENAI_API_KEY सेट करें।" });
+  const endpoint = process.env.AI_BASE_URL || (gatewayKey ? "https://ai-gateway.vercel.sh/v1/chat/completions" : "https://api.openai.com/v1/chat/completions");
   const model = process.env.AI_MODEL || "openai/gpt-4o-mini";
   try {
     const upstream = await fetch(endpoint, {

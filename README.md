@@ -27,7 +27,8 @@ Open http://localhost:3000. The interface works in demo fallback mode until an A
 
 ## Configure real AI
 Copy `.env.example` values into your hosting provider's server-side environment settings (do not commit a real `.env` file):
-- `AI_GATEWAY_API_KEY`: Vercel AI Gateway key (or `OPENAI_API_KEY` for an OpenAI-compatible endpoint)
+- `AI_GATEWAY_API_KEY`: Vercel AI Gateway key; when present, the default endpoint is Vercel AI Gateway
+- `OPENAI_API_KEY`: OpenAI API key; when used alone, the default endpoint is OpenAI Chat Completions
 - `AI_MODEL`: model identifier, default `openai/gpt-4o-mini`
 - Optional `AI_BASE_URL`: override the OpenAI-compatible chat-completions endpoint
 - `PORT`: hosting platform port, normally injected automatically
