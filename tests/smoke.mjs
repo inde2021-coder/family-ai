@@ -34,8 +34,9 @@ assert.match(serverSource, /group:\s*\{[\s\S]*?आरव तारा के प
 assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature list must use real line breaks");
 assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
 assert.ok(serviceWorker.includes('request.mode === "navigate"'), "Navigation must refresh from network and fall back offline");
-assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v2"'), "Service worker cache must be versioned");
+assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v3"'), "Service worker cache must be versioned");
 assert.ok(serviceWorker.includes('"./icon.svg"'), "Service worker shell must cache the PWA icon");
+assert.ok(serviceWorker.includes('"./app.js"') && serviceWorker.includes('"./history-backup.js"'), "Service worker must cache app modules");
 assert.ok(manifest.includes('"src": "./icon.svg"'), "PWA manifest must provide an install icon");
 assert.ok(serverSource.includes('["/icon.svg", "icon.svg"]'), "PWA icon must be served from the public allowlist");
 assert.ok(html.includes('<script type="module" src="./app.js"></script>'), "Application must load externally");
@@ -71,6 +72,11 @@ try {
   assert.equal(manifestResponse.status, 200);
   const servedManifest = await manifestResponse.json();
   assert.ok(servedManifest.icons.some(icon => icon.src === "./icon.svg"), "Served PWA manifest must advertise its icon");
+  const appResponse = await fetch(base + "/app.js");
+  assert.equal(appResponse.status, 200, "External app module must be served");
+  assert.match(appResponse.headers.get("content-type"), /javascript/);
+  const backupModuleResponse = await fetch(base + "/history-backup.js");
+  assert.equal(backupModuleResponse.status, 200, "Backup module must be served");
   const iconResponse = await fetch(base + "/icon.svg");
   assert.equal(iconResponse.status, 200, "PWA icon must be publicly served");
   assert.match(iconResponse.headers.get("content-type"), /image\/svg\+xml/);
@@ -112,7 +118,20 @@ try {
     body: JSON.stringify({ character: "unknown", messages: [{ role: "user", content: "hello" }] })
   });
   assert.equal(invalid.status, 400, "Unknown character must be rejected");
-  for (let i = 0; i < 6; i++) {
+  const unicodePayload = Buffer.from(JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] }));
+  const unicodeStart = unicodePayload.indexOf(Buffer.from("नमस्ते"));
+  const fragmentedUnicode = await new Promise((resolve, reject) => {
+    const request = httpRequest(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json", "content-length": unicodePayload.length } }, response => {
+      const chunks = [];
+      response.on("data", chunk => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, body: Buffer.concat(chunks).toString("utf8") }));
+    });
+    request.on("error", reject);
+    request.write(unicodePayload.subarray(0, unicodeStart + 1));
+    setTimeout(() => request.end(unicodePayload.subarray(unicodeStart + 1)), 10);
+  });
+  assert.equal(fragmentedUnicode.status, 503, "Fragmented UTF-8 request chunks must preserve Hindi text");
+  for (let i = 0; i < 5; i++) {
     const withinLimit = await fetch(base + "/api/chat", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
