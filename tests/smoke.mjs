@@ -139,7 +139,7 @@ try {
   const aiData = await aiResponse.json();
   assert.equal(aiData.reply, "आर्यन: नमस्ते।\\nनायरा: आपका स्वागत है।");
   assert.equal(capturedProviderRequest.authorization, "Bearer test-openai-key");
-  assert.equal(capturedProviderRequest.body.model, "openai/gpt-4o-mini");
+  assert.equal(capturedProviderRequest.body.model, "gpt-4o-mini");
   assert.match(capturedProviderRequest.body.messages[0].content, /आरव तारा के पिता हैं/);
   assert.deepEqual(capturedProviderRequest.body.messages[1], { role: "user", content: "सब लोग नमस्ते कहो" });
 } finally {
