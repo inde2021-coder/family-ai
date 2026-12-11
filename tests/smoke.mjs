@@ -61,7 +61,7 @@ try {
   assert.ok(servedManifest.icons.some(icon => icon.src === "./icon.svg"), "Served PWA manifest must advertise its icon");
   const iconResponse = await fetch(base + "/icon.svg");
   assert.equal(iconResponse.status, 200, "PWA icon must be publicly served");
-  assert.match(iconResponse.headers.get("content-type"), /image\\/svg\\+xml/);
+  assert.match(iconResponse.headers.get("content-type"), /image\/svg\+xml/);
   const privateFile = await fetch(base + "/.env");
   assert.equal(privateFile.status, 404, "Environment files must never be served");
   const sourceFile = await fetch(base + "/server.mjs");
