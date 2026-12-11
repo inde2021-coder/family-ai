@@ -39,6 +39,7 @@ assert.ok(serviceWorker.includes('"./icon.svg"'), "Service worker shell must cac
 assert.ok(serviceWorker.includes('"./app.js"') && serviceWorker.includes('"./history-backup.js"'), "Service worker must cache app modules");
 assert.ok(manifest.includes('"src": "./icon.svg"'), "PWA manifest must provide an install icon");
 assert.ok(serverSource.includes('["/icon.svg", "icon.svg"]'), "PWA icon must be served from the public allowlist");
+const q = String.fromCharCode(39);
 const cspScriptPolicy = "script-src " + q + "self" + q + ";";
 assert.ok(serverSource.includes(cspScriptPolicy), "CSP must allow only same-origin scripts");
 assert.ok(!serverSource.includes("script-src " + q + "self" + q + " " + q + "unsafe-inline"), "CSP must block inline JavaScript");
