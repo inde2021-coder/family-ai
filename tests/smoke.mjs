@@ -116,7 +116,7 @@ const mockProvider = createServer(async (req, res) => {
   for await (const chunk of req) chunks.push(chunk);
   capturedProviderRequest = { authorization: req.headers.authorization, body: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
   res.writeHead(200, { "content-type": "application/json" });
-  res.end(JSON.stringify({ choices: [{ message: { content: "आर्यन: नमस्ते।\\nनायरा: आपका स्वागत है।" } }] }));
+  res.end(JSON.stringify({ choices: [{ message: { content: "आर्यन: नमस्ते।\nनायरा: आपका स्वागत है।" } }] }));
 });
 await new Promise(resolve => mockProvider.listen(mockPort, "127.0.0.1", resolve));
 const aiChild = spawn(process.execPath, ["server.mjs"], {
@@ -137,7 +137,7 @@ try {
   });
   assert.equal(aiResponse.status, 200, "Configured provider should return an AI response");
   const aiData = await aiResponse.json();
-  assert.equal(aiData.reply, "आर्यन: नमस्ते।\\nनायरा: आपका स्वागत है।");
+  assert.equal(aiData.reply, "आर्यन: नमस्ते।\nनायरा: आपका स्वागत है।");
   assert.equal(capturedProviderRequest.authorization, "Bearer test-openai-key");
   assert.equal(capturedProviderRequest.body.model, "gpt-4o-mini");
   assert.match(capturedProviderRequest.body.messages[0].content, /आरव तारा के पिता हैं/);
