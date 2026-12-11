@@ -8,17 +8,17 @@ const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8")
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 for (const token of [
   "FAMILY AI", "पाँच अलग व्यक्तित्व", "5 परिवार सदस्य · तारा आपकी वयस्क साथी", 'id="chatMood"', "function inferMood(chatKey,message)", "function relationshipLabel(chatKey)", "रिश्ता: पिता · बेटी · भरोसा", "आर्यन", "नायरा", "रुद्र", "तारा",
-  'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'line.match(/^(आर्यन|नायरा|रुद्र|तारा|आरव)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
+  'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'function splitSpeakerLines(text)', 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।',
   'data-chat="couple"', 'data-chat="aarav"', 'तारा के पिता', 'आरव', 'तारा का निजी कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
 ]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
 for (const token of ["AI_GATEWAY_API_KEY", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "MAX_TRACKED_IPS", "rateLimitChecks", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
-const parserSource = html.match(/function splitSpeakerLines\\(text\\)\\{[\\s\\S]*?\\nfunction renderMessage/);
+const parserSource = html.match(/function splitSpeakerLines\(text\)\{[\s\S]*?\nfunction renderMessage/);
 assert.ok(parserSource, "Group speaker parser must be present");
-const splitSpeakerLines = new Function(parserSource[0].replace(/\\nfunction renderMessage$/, "") + "; return splitSpeakerLines;")();
-assert.deepEqual(splitSpeakerLines("आर्यन: नमस्ते\\nनायरा: कैसी हो?"), [{ speaker: "आर्यन", text: "नमस्ते" }, { speaker: "नायरा", text: "कैसी हो?" }]);
+const splitSpeakerLines = new Function(parserSource[0].replace(/\nfunction renderMessage$/, "") + "; return splitSpeakerLines;")();
+assert.deepEqual(splitSpeakerLines("आर्यन: नमस्ते\nनायरा: कैसी हो?"), [{ speaker: "आर्यन", text: "नमस्ते" }, { speaker: "नायरा", text: "कैसी हो?" }]);
 assert.equal(splitSpeakerLines("परिवार आज साथ बैठा है।"), null, "Unlabelled group text must render once, not duplicate");
 assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
 assert.ok(html.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
