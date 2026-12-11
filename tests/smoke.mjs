@@ -70,6 +70,10 @@ try {
     body: JSON.stringify({ character: "aaryan", messages: [{ role: "user", content: "नमस्ते" }] })
   });
   assert.equal(missingKey.status, 503, "Backend must fail safely when no key is configured");
+  const nullPayload = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "null" });
+  assert.equal(nullPayload.status, 400, "Null JSON payloads must be rejected safely");
+  const arrayPayload = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "[]" });
+  assert.equal(arrayPayload.status, 400, "Array JSON payloads must be rejected safely");
   const invalid = await fetch(base + "/api/chat", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ character: "unknown", messages: [{ role: "user", content: "hello" }] })

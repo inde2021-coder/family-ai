@@ -58,6 +58,7 @@ async function handleChat(req, res) {
   if (rateLimited(ip)) return json(res, 429, { error: "बहुत तेजी से संदेश भेजे गए। एक मिनट बाद फिर कोशिश करें।" });
   let input;
   try { input = await readBody(req); } catch (error) { return json(res, error.status || 400, { error: error.message }); }
+  if (!input || typeof input !== "object" || Array.isArray(input)) return json(res, 400, { error: "अनुरोध का प्रारूप सही नहीं है।" });
   const character = profiles[input.character];
   if (!character) return json(res, 400, { error: "अमान्य परिवार सदस्य।" });
   if (!Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > 12) return json(res, 400, { error: "1 से 12 संदेश भेजें।" });
