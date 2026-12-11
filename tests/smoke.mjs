@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
+import { validateHistoryBackup } from "../history-backup.js";
 import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const backupModule = readFileSync(new URL("../history-backup.js", import.meta.url), "utf8");
+const uiSource = html + app;
 const serverSource = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
@@ -13,17 +17,17 @@ for (const token of [
   'data-chat="group"', 'id="composer"', 'id="voiceBtn"', 'id="micBtn"', 'window.SpeechRecognition||window.webkitSpeechRecognition', 'recognition.lang="hi-IN"', 'function renderMessage(message,chatKey)', 'function splitSpeakerLines(text)', "hello:\"आर्यन: सब आ गए?\\nनायरा:", "hello:\"नायरा: आज आखिर हमें साथ बैठने का समय मिला।\\nआर्यन:", 'renderMessage({who:p.name,text:reply},chatKey)', 'const voiceStyles={aaryan:', 'u.pitch=style.pitch', 'speechSynthesis.getVoices()', 'बोला गया संदेश तैयार है।', "आवाज़ · ब्राउज़र/डिवाइस समर्थन पर निर्भर",
   'data-chat="couple"', 'data-chat="aarav"', 'तारा के पिता', 'आरव', 'तारा का निजी कोना', 'आरव)\\s*[:：-]', 'class="rooms"', 'data-room="bedroom"', 'roomPrompts={hall:', 'bedroom:"आर्यन और नायरा', 'const roomPrompts={hall:', 'roomPrompts[room]', 'कमरा चुनें और वहीं से बातचीत शुरू करें', 'class="scenes"', 'data-scene="morning"', 'data-scene="tea"', 'data-scene="meeting"', 'data-scene="weekend"', 'scenePrompts={morning:', 'manifest.webmanifest', 'serviceWorker.register',
   'AI कुंजी सेट · कनेक्शन जाँचना बाकी', 'fetch("./api/chat"', 'id="stopReply"', 'new AbortController()', 'signal:controller.signal', 'error.name==="AbortError"', 'जवाब रोक दिया गया।', '$("#stopReply").addEventListener("click"', 'डेमो जवाब', 'historyToggle', 'clearHistory', 'family-ai-local-history-consent-v1', 'function persistHistories()', 'localStorage.removeItem(HISTORY_KEY)'
-]) assert.ok(html.includes(token), "Missing expected UI feature: " + token);
+]) assert.ok(uiSource.includes(token), "Missing expected UI feature: " + token);
 for (const token of ["AI_GATEWAY_API_KEY", "api.openai.com/v1/chat/completions", "ai-gateway.vercel.sh/v1/chat/completions", "aaryan:", "nayra:", "rudra:", "tara:", "group:", "couple:", "aarav:", "तुम तारा हो, 21 वर्ष की वयस्क", "तुम आरव हो, तारा के पिता", "आरव का तारा से केवल पिता-पुत्री का रिश्ता है", "भावनात्मक दबाव, नियंत्रण या जलन को प्यार मत बताओ", "रुद्र और तारा को इस कमरे की बातचीत में न लाएँ", "/api/health", "/api/chat", "MAX_BODY", "MAX_REQUESTS", "MAX_TRACKED_IPS", "rateLimitChecks", "res.once(\"close\", onResponseClose)", "abortController.signal", "clearTimeout(timeout)", "सीधे उससे सवाल या आदेश करे", "अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है", "संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि"]) {
   assert.ok(serverSource.includes(token), "Missing backend requirement: " + token);
 }
-const parserSource = html.match(/function splitSpeakerLines\(text\)\{[\s\S]*?\nfunction renderMessage/);
+const parserSource = app.match(/function splitSpeakerLines\(text\)\{[\s\S]*?\nfunction renderMessage/);
 assert.ok(parserSource, "Group speaker parser must be present");
 const splitSpeakerLines = new Function(parserSource[0].replace(/\nfunction renderMessage$/, "") + "; return splitSpeakerLines;")();
 assert.deepEqual(splitSpeakerLines("आर्यन: नमस्ते\nनायरा: कैसी हो?"), [{ speaker: "आर्यन", text: "नमस्ते" }, { speaker: "नायरा", text: "कैसी हो?" }]);
 assert.equal(splitSpeakerLines("परिवार आज साथ बैठा है।"), null, "Unlabelled group text must render once, not duplicate");
-assert.ok(html.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
-assert.ok(html.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
+assert.ok(app.includes("function appendHistory(key,message)"), "Conversation history must be bounded in memory");
+assert.ok(app.includes('if(chatKey==="aarav")return "रिश्ता: पिता · बेटी · भरोसा"'), "Aarav UI must explicitly identify the father-daughter relationship");
 assert.ok(html.includes("browser storage से इतिहास मिटाने की पुष्टि नहीं हो सकी"), "History deletion failures must be disclosed");
 assert.ok(!serverSource.includes("tara_aarav:"), "Removed incorrect Tara-Aarav romantic profile must not return");
 assert.match(serverSource, /group:\s*\{[\s\S]*?आरव तारा के पिता हैं[\s\S]*?तारा और उपयोगकर्ता वयस्क प्रेमी\/साथी हैं[\s\S]*?वही सदस्य पहले और मुख्य जवाब दे[\s\S]*?2-4 सदस्य अपनी अलग राय दें/, "Group prompt must preserve family roles and directed/group response behavior");
@@ -34,10 +38,18 @@ assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v2"'), "Service
 assert.ok(serviceWorker.includes('"./icon.svg"'), "Service worker shell must cache the PWA icon");
 assert.ok(manifest.includes('"src": "./icon.svg"'), "PWA manifest must provide an install icon");
 assert.ok(serverSource.includes('["/icon.svg", "icon.svg"]'), "PWA icon must be served from the public allowlist");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
-assert.ok(scripts.length > 0, "Expected inline application script");
-for (const script of scripts) assert.doesNotThrow(() => new Function(script), "Inline browser script must parse successfully");
-
+assert.ok(html.includes('<script type="module" src="./app.js"></script>'), "Application must load externally");
+assert.doesNotMatch(html, /onclick=/i, "Inline event handlers must be removed");
+assert.ok(app.includes('import { validateHistoryBackup } from "./history-backup.js";'));
+assert.ok(app.includes('$("#exportHistory").addEventListener("click",downloadHistoryBackup)'));
+assert.ok(app.includes('$("#importHistory").addEventListener("click"'));
+assert.ok(backupModule.includes("MAX_BACKUP_CHARS = 1_000_000"));
+assert.throws(() => validateHistoryBackup("not-json", ["aaryan"], new Set(["आप"])));
+const validBackup = JSON.stringify({ schemaVersion: 1, chats: { aaryan: [{ who: "आप", text: "नमस्ते" }], group: [] } });
+assert.deepEqual(validateHistoryBackup(validBackup, ["aaryan", "group"], new Set(["आप", "आर्यन"])), { aaryan: [{ who: "आप", text: "नमस्ते" }], group: [] });
+assert.throws(() => validateHistoryBackup(JSON.stringify({ schemaVersion: 2, chats: { aaryan: [], group: [] } }), ["aaryan", "group"], new Set(["आप"])), /समर्थित backup/);
+assert.throws(() => validateHistoryBackup(JSON.stringify({ schemaVersion: 1, chats: { aaryan: [{ who: "अजनबी", text: "x" }], group: [] } }), ["aaryan", "group"], new Set(["आप"])), /अमान्य/);
+assert.throws(() => validateHistoryBackup(JSON.stringify({ schemaVersion: 1, chats: { aaryan: [], other: [] } }), ["aaryan", "group"], new Set(["आप"])), /अनजान चैट/);
 const port = 41000 + (process.pid % 10000);
 const child = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
