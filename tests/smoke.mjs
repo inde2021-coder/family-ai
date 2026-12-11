@@ -31,6 +31,7 @@ assert.ok(!readme.includes("profiles)\\n- Stop-generation"), "README feature lis
 assert.ok(serviceWorker.includes('url.pathname.includes("/api/")'), "Service worker must never cache API responses");
 assert.ok(serviceWorker.includes('request.mode === "navigate"'), "Navigation must refresh from network and fall back offline");
 assert.ok(serviceWorker.includes('const CACHE = "family-ai-shell-v2"'), "Service worker cache must be versioned");
+assert.ok(serviceWorker.includes('"./icon.svg"'), "Service worker shell must cache the PWA icon");
 assert.ok(manifest.includes('"src": "./icon.svg"'), "PWA manifest must provide an install icon");
 assert.ok(serverSource.includes('["/icon.svg", "icon.svg"]'), "PWA icon must be served from the public allowlist");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
@@ -54,6 +55,13 @@ try {
   const health = await (await fetch(base + "/api/health")).json();
   assert.equal(health.ok, true);
   assert.equal(health.aiConfigured, false);
+  const manifestResponse = await fetch(base + "/manifest.webmanifest");
+  assert.equal(manifestResponse.status, 200);
+  const servedManifest = await manifestResponse.json();
+  assert.ok(servedManifest.icons.some(icon => icon.src === "./icon.svg"), "Served PWA manifest must advertise its icon");
+  const iconResponse = await fetch(base + "/icon.svg");
+  assert.equal(iconResponse.status, 200, "PWA icon must be publicly served");
+  assert.match(iconResponse.headers.get("content-type"), /image\\/svg\\+xml/);
   const privateFile = await fetch(base + "/.env");
   assert.equal(privateFile.status, 404, "Environment files must never be served");
   const sourceFile = await fetch(base + "/server.mjs");
