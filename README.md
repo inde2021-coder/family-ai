@@ -41,7 +41,7 @@ npm test
 npm run check
 ```
 
-GitHub Actions runs these checks on pushes and pull requests to `main`.
+GitHub Actions runs these checks on pushes and pull requests to `main`. The smoke suite also checks malformed/oversized requests, trusted-proxy rate-limit isolation, group speaker formatting, and a mock OpenAI-compatible provider round trip without calling an external AI service.
 
 ## Product roadmap (planned in stages)
 The five-character family is intended to be both user-directed and socially interactive: the user can issue requests to any one member or the whole group, while family members can also talk to one another. Group replies should keep each speaker distinct. The current group-chat feature is prompt-driven; fully autonomous, ongoing conversations and scheduled routines are future work.

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -106,3 +107,43 @@ try {
 } finally {
   child.kill("SIGTERM");
 }
+
+const mockPort = port + 1;
+const aiPort = port + 2;
+let capturedProviderRequest = null;
+const mockProvider = createServer(async (req, res) => {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  capturedProviderRequest = { authorization: req.headers.authorization, body: JSON.parse(Buffer.concat(chunks).toString("utf8")) };
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ choices: [{ message: { content: "आर्यन: नमस्ते।\\nनायरा: आपका स्वागत है।" } }] }));
+});
+await new Promise(resolve => mockProvider.listen(mockPort, "127.0.0.1", resolve));
+const aiChild = spawn(process.execPath, ["server.mjs"], {
+  cwd: new URL("..", import.meta.url),
+  env: { ...process.env, PORT: String(aiPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "" },
+  stdio: "ignore"
+});
+try {
+  let ready = false;
+  for (let i = 0; i < 40; i++) {
+    try { const r = await fetch("http://127.0.0.1:" + aiPort + "/api/health"); if (r.ok) { ready = true; break; } } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.ok(ready, "AI-configured API server did not start");
+  const aiResponse = await fetch("http://127.0.0.1:" + aiPort + "/api/chat", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ character: "group", messages: [{ role: "user", content: "सब लोग नमस्ते कहो" }] })
+  });
+  assert.equal(aiResponse.status, 200, "Configured provider should return an AI response");
+  const aiData = await aiResponse.json();
+  assert.equal(aiData.reply, "आर्यन: नमस्ते।\\nनायरा: आपका स्वागत है।");
+  assert.equal(capturedProviderRequest.authorization, "Bearer test-openai-key");
+  assert.equal(capturedProviderRequest.body.model, "openai/gpt-4o-mini");
+  assert.match(capturedProviderRequest.body.messages[0].content, /आरव तारा के पिता हैं/);
+  assert.deepEqual(capturedProviderRequest.body.messages[1], { role: "user", content: "सब लोग नमस्ते कहो" });
+} finally {
+  aiChild.kill("SIGTERM");
+  await new Promise(resolve => mockProvider.close(resolve));
+}
+console.log("Family AI UI, API and provider integration tests passed.");
