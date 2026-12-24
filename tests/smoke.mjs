@@ -60,7 +60,7 @@ const port = 41000 + (process.pid % 10000);
 const child = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
   env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "", TRUST_PROXY: "true", FAMILY_AI_FUNCTION: "0" },
-  stdio: "ignore"
+  stdio: "inherit"
 });
 const base = "http://127.0.0.1:" + port;
 try {
@@ -179,7 +179,7 @@ await new Promise(resolve => mockProvider.listen(mockPort, "127.0.0.1", resolve)
 const aiChild = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
   env: { ...process.env, PORT: String(aiPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "", FAMILY_AI_FUNCTION: "0" },
-  stdio: "ignore"
+  stdio: "inherit"
 });
 try {
   let ready = false;
@@ -204,7 +204,7 @@ try {
   const gatewayChild = spawn(process.execPath, ["server.mjs"], {
     cwd: new URL("..", import.meta.url),
     env: { ...process.env, PORT: String(gatewayPort), AI_GATEWAY_API_KEY: "test-gateway-key", OPENAI_API_KEY: "ignored-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "" },
-    stdio: "ignore"
+    stdio: "inherit"
   });
   try {
     let gatewayReady = false;
@@ -225,7 +225,7 @@ try {
     const abortChild = spawn(process.execPath, ["server.mjs"], {
       cwd: new URL("..", import.meta.url),
       env: { ...process.env, PORT: String(abortPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/slow", TRUST_PROXY: "" },
-      stdio: "ignore"
+      stdio: "inherit"
     });
     try {
       let abortReady = false;
