@@ -44,7 +44,7 @@ try {
   process.env.AI_MODEL = "gemini-2.0-flash";
 
   const healthResponse = new MockResponse();
-  healthHandler(request("GET"), healthResponse);
+  await healthHandler(request("GET"), healthResponse);
   assert.equal(healthResponse.statusCode, 200);
   assert.deepEqual(healthResponse.json(), {
     ok: true, service: "family-ai-api", aiConfigured: false, provider: "none", model: "gemini-2.0-flash"
