@@ -59,7 +59,7 @@ assert.throws(() => validateHistoryBackup(JSON.stringify({ schemaVersion: 1, cha
 const port = 41000 + (process.pid % 10000);
 const child = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
-  env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "", TRUST_PROXY: "true" },
+  env: { ...process.env, PORT: String(port), AI_GATEWAY_API_KEY: "", TRUST_PROXY: "true", FAMILY_AI_FUNCTION: "0" },
   stdio: "ignore"
 });
 const base = "http://127.0.0.1:" + port;
@@ -178,7 +178,7 @@ const mockProvider = createServer(async (req, res) => {
 await new Promise(resolve => mockProvider.listen(mockPort, "127.0.0.1", resolve));
 const aiChild = spawn(process.execPath, ["server.mjs"], {
   cwd: new URL("..", import.meta.url),
-  env: { ...process.env, PORT: String(aiPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "" },
+  env: { ...process.env, PORT: String(aiPort), AI_GATEWAY_API_KEY: "", OPENAI_API_KEY: "test-openai-key", AI_BASE_URL: "http://127.0.0.1:" + mockPort + "/v1/chat/completions", TRUST_PROXY: "", FAMILY_AI_FUNCTION: "0" },
   stdio: "ignore"
 });
 try {
