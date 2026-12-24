@@ -10,7 +10,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Aarav’s separate father-daughter relationship with Tara; Tara’s private one-to-one chat with the user is a respectful adult romance focused on trust, consent and healthy boundaries
 - In-session simulated mood indicators that react to conversation tone, with relationship labels for the user–Tara adult couple and Aaryan–Nayra couple (not persistent psychological profiles)
 - Stop-generation control for an in-flight chat response
-- Mobile-first Hindi interface, virtual room shortcuts, browser text-to-speech and Hindi speech-to-text input (where supported)
+- Mobile-first Hindi interface, virtual room shortcuts, selectable browser text-to-speech voices, Hindi/English speech-to-text input (where supported), optional automatic spoken replies and a stop-speaking control
 - Installable PWA manifest with a FAMILY AI app icon and offline shell caching (the live AI API remains online-only)
 - Node.js server with a same-origin `POST /api/chat` endpoint
 - Server-side AI Gateway / OpenAI-compatible provider adapter
@@ -31,6 +31,8 @@ Open http://localhost:3000. The interface works in demo fallback mode until an A
 Copy `.env.example` values into your hosting provider's server-side environment settings (do not commit a real `.env` file):
 - `AI_GATEWAY_API_KEY`: Vercel AI Gateway key; when present, the default endpoint is Vercel AI Gateway
 - `OPENAI_API_KEY`: OpenAI API key; when used alone, the default endpoint is OpenAI Chat Completions
+- `GEMINI_API_KEY`: Google Gemini API key; the default model is `gemini-2.0-flash`
+- `AI_PROVIDER`: optional explicit provider selection: `gateway`, `openai`, or `gemini`; when omitted, priority is Gateway, OpenAI, then Gemini
 - `AI_MODEL`: optional model override; defaults to `openai/gpt-4o-mini` for Vercel AI Gateway or `gpt-4o-mini` for OpenAI
 - Optional `AI_BASE_URL`: override the OpenAI-compatible chat-completions endpoint
 - `PORT`: hosting platform port, normally injected automatically
