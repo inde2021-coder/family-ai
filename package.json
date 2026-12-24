@@ -6,8 +6,8 @@
   "description": "A mobile-friendly virtual family AI with a secure server-side chat gateway",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tests/smoke.mjs && node tests/gemini.mjs",
-    "check": "node --check server.mjs && node --check app.js && node --check history-backup.js && node --check tests/smoke.mjs && node --check tests/gemini.mjs"
+    "test": "node tests/smoke.mjs && node tests/gemini.mjs && node tests/vercel-functions.mjs",
+    "check": "node --check server.mjs && node --check app.js && node --check history-backup.js && node --check tests/smoke.mjs && node --check tests/gemini.mjs && node --check api/chat.js && node --check api/health.js && node --check tests/vercel-functions.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -12,7 +12,7 @@ A standalone virtual-family chat experience for Android-friendly browsers. This 
 - Stop-generation control for an in-flight chat response
 - Mobile-first Hindi interface, virtual room shortcuts, selectable browser text-to-speech voices, Hindi/English speech-to-text input (where supported), optional automatic spoken replies and a stop-speaking control
 - Installable PWA manifest with a FAMILY AI app icon and offline shell caching (the live AI API remains online-only)
-- Node.js server with a same-origin `POST /api/chat` endpoint
+- Node.js server with same-origin `POST /api/chat` and `GET /api/health` endpoints for local hosting\n- Vercel serverless functions at `/api/chat` and `/api/health`, sharing the same validated provider logic
 - Server-side AI Gateway / OpenAI-compatible provider adapter
 - Request size limits, message validation, basic per-IP rate limiting and safe error handling (set `TRUST_PROXY=true` only when deployed behind a trusted reverse proxy that supplies `X-Forwarded-For`)
 - Local demo replies remain available when the server or AI provider is not configured
@@ -37,7 +37,7 @@ Copy `.env.example` values into your hosting provider's server-side environment 
 - Optional `AI_BASE_URL`: override the OpenAI-compatible chat-completions endpoint
 - `PORT`: hosting platform port, normally injected automatically
 
-The server keeps the key out of browser code. A provider account/key is still required for live model responses. The endpoint currently uses the OpenAI-compatible Chat Completions request format.
+The server keeps the key out of browser code. A provider account/key is still required for live model responses. Gemini uses Google's `generateContent` request format; Gateway and OpenAI use the OpenAI-compatible Chat Completions format. On Vercel, add these values in Project Settings → Environment Variables and redeploy; API keys must remain server-side.
 
 ## Checks
 ```bash

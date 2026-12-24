@@ -21,7 +21,7 @@ const profiles = {
   group: { name: "पूरी फैमिली", prompt: "तुम आर्यन, नायरा, रुद्र, तारा और आरव की पारिवारिक ग्रुप बातचीत हो। आरव तारा के पिता हैं और तारा 21 वर्ष की वयस्क है। तारा और उपयोगकर्ता वयस्क प्रेमी/साथी हैं; आरव का तारा से केवल पिता-पुत्री का रिश्ता है, कोई रोमांटिक संबंध नहीं। परिवार में सभी रिश्तों को स्पष्ट और सम्मानजनक रखो। हर जवाब में सामान्यतः 2-4 सदस्य बोलें। हर वक्ता को अलग पंक्ति में ठीक इस प्रारूप में लिखो: आर्यन: ... फिर नायरा: ... आदि। किसी सदस्य की पंक्ति में दूसरे सदस्य का संवाद मत मिलाओ। यदि उपयोगकर्ता किसी एक सदस्य का नाम लेकर सीधे उससे सवाल या आदेश करे, तो वही सदस्य पहले और मुख्य जवाब दे; बाकी सदस्य केवल तभी संक्षेप में बोलें जब उपयोगी हो। यदि उपयोगकर्ता सबको बुलाए या सामूहिक राय मांगे, तो 2-4 सदस्य अपनी अलग राय दें। परिवार के सदस्य आपस में एक-दूसरे को जवाब दे सकते हैं, लेकिन उपयोगकर्ता के निर्देश को प्राथमिकता दें। किरदारों की अलग आवाज और स्वभाव बनाए रखो। बातचीत स्वाभाविक, जीवंत, संक्षिप्त और उपयोगकर्ता के संदेश से जुड़ी हो।" }
 };
 
-function json(res, status, data) {
+export function json(res, status, data) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(data));
 }
@@ -46,6 +46,15 @@ function rateLimited(ip) {
   return entry.count > MAX_REQUESTS;
 }
 async function readBody(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === "string" || Buffer.isBuffer(req.body)) {
+      const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : req.body;
+      if (Buffer.byteLength(raw, "utf8") > MAX_BODY) throw Object.assign(new Error("Request too large"), { status: 413 });
+      try { return JSON.parse(raw); } catch { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
+    }
+    if (Buffer.byteLength(JSON.stringify(req.body), "utf8") > MAX_BODY) throw Object.assign(new Error("Request too large"), { status: 413 });
+    return req.body;
+  }
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -56,7 +65,7 @@ async function readBody(req) {
   const body = Buffer.concat(chunks).toString("utf8");
   try { return JSON.parse(body); } catch { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
 }
-async function handleChat(req, res) {
+export async function handleChat(req, res) {
   const forwarded = process.env.TRUST_PROXY === "true" || process.env.TRUST_PROXY === "1" ? req.headers["x-forwarded-for"] : "";
   const forwardedIp = typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "";
   const ip = forwardedIp && forwardedIp.length <= 64 ? forwardedIp : (req.socket.remoteAddress || "unknown");
@@ -120,6 +129,22 @@ async function handleChat(req, res) {
     res.off("close", onResponseClose);
   }
 }
+function handleHealth(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("allow", "GET, HEAD");
+    return json(res, 405, { error: "यह HTTP method उपलब्ध नहीं है।" });
+  }
+  const configuredProvider = (process.env.AI_PROVIDER || (process.env.AI_GATEWAY_API_KEY ? "gateway" : process.env.OPENAI_API_KEY ? "openai" : process.env.GEMINI_API_KEY ? "gemini" : "none")).toLowerCase();
+  const configuredKey = configuredProvider === "gateway" ? process.env.AI_GATEWAY_API_KEY : configuredProvider === "openai" ? process.env.OPENAI_API_KEY : configuredProvider === "gemini" ? process.env.GEMINI_API_KEY : "";
+  const payload = { ok: true, service: "family-ai-api", aiConfigured: Boolean(configuredKey), provider: configuredKey ? configuredProvider : "none", model: process.env.AI_MODEL || (configuredProvider === "gemini" ? "gemini-2.0-flash" : configuredProvider === "gateway" ? "openai/gpt-4o-mini" : "gpt-4o-mini") };
+  if (req.method === "HEAD") {
+    res.writeHead(200, { "cache-control": "no-store", "x-content-type-options": "nosniff" });
+    return res.end();
+  }
+  return json(res, 200, payload);
+}
+export { handleHealth };
+
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_FILES = new Map([
   ["/", "index.html"],
@@ -141,20 +166,7 @@ const server = createServer(async (req, res) => {
   try { url = new URL(req.url, "http://localhost"); }
   catch { return json(res, 400, { error: "अमान्य अनुरोध।" }); }
 
-  if (url.pathname === "/api/health") {
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      res.setHeader("allow", "GET, HEAD");
-      return json(res, 405, { error: "यह HTTP method उपलब्ध नहीं है।" });
-    }
-    const configuredProvider = (process.env.AI_PROVIDER || (process.env.AI_GATEWAY_API_KEY ? "gateway" : process.env.OPENAI_API_KEY ? "openai" : process.env.GEMINI_API_KEY ? "gemini" : "none")).toLowerCase();
-    const configuredKey = configuredProvider === "gateway" ? process.env.AI_GATEWAY_API_KEY : configuredProvider === "openai" ? process.env.OPENAI_API_KEY : configuredProvider === "gemini" ? process.env.GEMINI_API_KEY : "";
-    const payload = { ok: true, service: "family-ai-api", aiConfigured: Boolean(configuredKey), provider: configuredKey ? configuredProvider : "none", model: process.env.AI_MODEL || (configuredProvider === "gemini" ? "gemini-2.0-flash" : configuredProvider === "gateway" ? "openai/gpt-4o-mini" : "gpt-4o-mini") };
-    if (req.method === "HEAD") {
-      res.writeHead(200, { "cache-control": "no-store", "x-content-type-options": "nosniff" });
-      return res.end();
-    }
-    return json(res, 200, payload);
-  }
+  if (url.pathname === "/api/health") return handleHealth(req, res);
   if (url.pathname === "/api/chat") {
     if (req.method !== "POST") {
       res.setHeader("allow", "POST");
@@ -186,4 +198,6 @@ const server = createServer(async (req, res) => {
     json(res, 404, { error: "File नहीं मिली।" });
   }
 });
-server.listen(PORT, () => console.log("FAMILY AI server listening on " + PORT));
+if (process.env.FAMILY_AI_FUNCTION !== "1") {
+  server.listen(PORT, () => console.log("FAMILY AI server listening on " + PORT));
+}
