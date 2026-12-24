@@ -197,6 +197,6 @@ const server = createServer(async (req, res) => {
     json(res, 404, { error: "File नहीं मिली।" });
   }
 });
-if (process.env.VERCEL !== "1" && process.argv[1]?.endsWith("server.mjs")) {
+if (process.env.FAMILY_AI_FUNCTION !== "1") {
   server.listen(PORT, () => console.log("FAMILY AI server listening on " + PORT));
 }
