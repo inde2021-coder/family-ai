@@ -144,7 +144,8 @@ function handleHealth(req, res) {
   return json(res, 200, payload);
 }
 export { handleHealth };
-\nconst ROOT = path.dirname(fileURLToPath(import.meta.url));
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_FILES = new Map([
   ["/", "index.html"],
   ["/index.html", "index.html"],
