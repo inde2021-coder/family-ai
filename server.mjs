@@ -75,25 +75,29 @@ async function handleChat(req, res) {
     messages.push({ role: item.role, content: item.content.trim() });
   }
   const gatewayKey = process.env.AI_GATEWAY_API_KEY;
-  const apiKey = gatewayKey || process.env.OPENAI_API_KEY;
-  if (!apiKey) return json(res, 503, { error: "AI backend अभी configure नहीं है। सर्वर पर AI_GATEWAY_API_KEY या OPENAI_API_KEY सेट करें।" });
-  const endpoint = process.env.AI_BASE_URL || (gatewayKey ? "https://ai-gateway.vercel.sh/v1/chat/completions" : "https://api.openai.com/v1/chat/completions");
-  const model = process.env.AI_MODEL || (gatewayKey ? "openai/gpt-4o-mini" : "gpt-4o-mini");
+  const openaiKey = process.env.OPENAI_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const requestedProvider = (process.env.AI_PROVIDER || "").toLowerCase();
+  const provider = requestedProvider || (gatewayKey ? "gateway" : openaiKey ? "openai" : geminiKey ? "gemini" : "none");
+  const apiKey = provider === "gateway" ? gatewayKey : provider === "openai" ? openaiKey : provider === "gemini" ? geminiKey : "";
+  if (!apiKey) return json(res, 503, { error: "AI backend configure नहीं है या चुने हुए provider की key नहीं मिली। सर्वर पर AI_PROVIDER और संबंधित API key सेट करें।" });
+  if (!["gateway", "openai", "gemini"].includes(provider)) return json(res, 503, { error: "AI_PROVIDER में gateway, openai या gemini चुनें।" });
+  const model = process.env.AI_MODEL || (provider === "gateway" ? "openai/gpt-4o-mini" : provider === "gemini" ? "gemini-2.0-flash" : "gpt-4o-mini");
+  const endpoint = process.env.AI_BASE_URL || (provider === "gateway" ? "https://ai-gateway.vercel.sh/v1/chat/completions" : provider === "gemini" ? "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey) : "https://api.openai.com/v1/chat/completions");
   const abortController = new AbortController();
   const timeout = setTimeout(() => abortController.abort(), 30_000);
   timeout.unref?.();
   const onResponseClose = () => { if (!res.writableEnded) abortController.abort(); };
   res.once("close", onResponseClose);
   try {
+    const systemPrompt = character.prompt + " हमेशा उपयोगकर्ता की भाषा में उत्तर दो, सामान्यतः सरल हिंदी में। निजी जानकारी अनावश्यक रूप से मत मांगो और इसे याद रखने का दावा मत करो। महत्वपूर्ण क्षमता-सीमा: अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है। ऐसे आदेश पर कभी यह दावा मत करो कि ऐप खोला, कॉल/मैसेज किया, सेटिंग बदली या कोई वास्तविक कार्रवाई पूरी की। साफ बताओ कि यह सुविधा अभी उपलब्ध नहीं है; चाहें तो केवल सुरक्षित सामान्य निर्देश दे सकते हो। भविष्य में ऐसी सुविधा जुड़े तो भी संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि और वैध सिस्टम अनुमति जरूरी होगी।";
+    const requestBody = provider === "gemini"
+      ? { systemInstruction: { parts: [{ text: systemPrompt }] }, contents: messages.map(item => ({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.content }] })), generationConfig: { temperature: 0.85, maxOutputTokens: 700 } }
+      : { model, temperature: 0.85, max_tokens: 700, messages: [{ role: "system", content: systemPrompt }, ...messages] };
     const upstream = await fetch(endpoint, {
       method: "POST",
-      headers: { "authorization": "Bearer " + apiKey, "content-type": "application/json" },
-      body: JSON.stringify({
-        model,
-        temperature: 0.85,
-        max_tokens: 700,
-        messages: [{ role: "system", content: character.prompt + " हमेशा उपयोगकर्ता की भाषा में उत्तर दो, सामान्यतः सरल हिंदी में। निजी जानकारी अनावश्यक रूप से मत मांगो और इसे याद रखने का दावा मत करो। महत्वपूर्ण क्षमता-सीमा: अभी Family AI के पास फोन, Android सेटिंग्स या अन्य ऐप्स को नियंत्रित करने का कोई टूल/अनुमति नहीं है। ऐसे आदेश पर कभी यह दावा मत करो कि ऐप खोला, कॉल/मैसेज किया, सेटिंग बदली या कोई वास्तविक कार्रवाई पूरी की। साफ बताओ कि यह सुविधा अभी उपलब्ध नहीं है; चाहें तो केवल सुरक्षित सामान्य निर्देश दे सकते हो। भविष्य में ऐसी सुविधा जुड़े तो भी संवेदनशील कार्रवाई से पहले स्पष्ट पुष्टि और वैध सिस्टम अनुमति जरूरी होगी।" }, ...messages]
-      }),
+      headers: provider === "gemini" ? { "content-type": "application/json" } : { "authorization": "Bearer " + apiKey, "content-type": "application/json" },
+      body: JSON.stringify(requestBody),
       signal: abortController.signal
     });
     if (!upstream.ok) {
@@ -102,9 +106,11 @@ async function handleChat(req, res) {
       return json(res, 502, { error: "AI सेवा से जवाब नहीं मिला। कृपया थोड़ी देर बाद कोशिश करें।" });
     }
     const result = await upstream.json();
-    const reply = result?.choices?.[0]?.message?.content;
+    const reply = provider === "gemini"
+      ? result?.candidates?.[0]?.content?.parts?.map(part => typeof part.text === "string" ? part.text : "").join("")
+      : result?.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) return json(res, 502, { error: "AI सेवा ने खाली जवाब दिया।" });
-    return json(res, 200, { reply: reply.trim(), character: character.name, model });
+    return json(res, 200, { reply: reply.trim(), character: character.name, model, provider });
   } catch (error) {
     if (res.destroyed && !res.writableEnded) return;
     console.error("AI request failed", error.message);
@@ -140,7 +146,9 @@ const server = createServer(async (req, res) => {
       res.setHeader("allow", "GET, HEAD");
       return json(res, 405, { error: "यह HTTP method उपलब्ध नहीं है।" });
     }
-    const payload = { ok: true, service: "family-ai-api", aiConfigured: Boolean(process.env.AI_GATEWAY_API_KEY || process.env.OPENAI_API_KEY) };
+    const configuredProvider = (process.env.AI_PROVIDER || (process.env.AI_GATEWAY_API_KEY ? "gateway" : process.env.OPENAI_API_KEY ? "openai" : process.env.GEMINI_API_KEY ? "gemini" : "none")).toLowerCase();
+    const configuredKey = configuredProvider === "gateway" ? process.env.AI_GATEWAY_API_KEY : configuredProvider === "openai" ? process.env.OPENAI_API_KEY : configuredProvider === "gemini" ? process.env.GEMINI_API_KEY : "";
+    const payload = { ok: true, service: "family-ai-api", aiConfigured: Boolean(configuredKey), provider: configuredKey ? configuredProvider : "none", model: process.env.AI_MODEL || (configuredProvider === "gemini" ? "gemini-2.0-flash" : configuredProvider === "gateway" ? "openai/gpt-4o-mini" : "gpt-4o-mini") };
     if (req.method === "HEAD") {
       res.writeHead(200, { "cache-control": "no-store", "x-content-type-options": "nosniff" });
       return res.end();
